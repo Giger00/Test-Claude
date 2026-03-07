@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calcolatore Area Triangolo</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">△</div>
+      <h1>Area del Triangolo</h1>
+      <p class="subtitle">Scegli un metodo e calcola istantaneamente</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="base-height">Base &amp; Altezza</button>
+      <button class="tab" data-tab="three-sides">3 Lati (Erone)</button>
+      <button class="tab" data-tab="two-sides-angle">2 Lati &amp; Angolo</button>
+    </div>
+
+    <!-- Metodo 1: Base e Altezza -->
+    <div class="panel active" id="base-height">
+      <div class="formula-box">
+        <span class="formula">A = (b × h) / 2</span>
+      </div>
+      <div class="inputs">
+        <div class="input-group">
+          <label for="bh-base">Base (b)</label>
+          <div class="input-wrapper">
+            <input type="number" id="bh-base" placeholder="es. 10" min="0" step="any" />
+            <span class="unit">cm</span>
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="bh-height">Altezza (h)</label>
+          <div class="input-wrapper">
+            <input type="number" id="bh-height" placeholder="es. 5" min="0" step="any" />
+            <span class="unit">cm</span>
+          </div>
+        </div>
+      </div>
+      <button class="btn-calc" onclick="calcBaseHeight()">Calcola</button>
+    </div>
+
+    <!-- Metodo 2: Formula di Erone -->
+    <div class="panel" id="three-sides">
+      <div class="formula-box">
+        <span class="formula">A = √(s(s−a)(s−b)(s−c))</span>
+        <span class="formula-note">dove s = (a+b+c)/2</span>
+      </div>
+      <div class="inputs">
+        <div class="input-group">
+          <label for="ts-a">Lato a</label>
+          <div class="input-wrapper">
+            <input type="number" id="ts-a" placeholder="es. 3" min="0" step="any" />
+            <span class="unit">cm</span>
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="ts-b">Lato b</label>
+          <div class="input-wrapper">
+            <input type="number" id="ts-b" placeholder="es. 4" min="0" step="any" />
+            <span class="unit">cm</span>
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="ts-c">Lato c</label>
+          <div class="input-wrapper">
+            <input type="number" id="ts-c" placeholder="es. 5" min="0" step="any" />
+            <span class="unit">cm</span>
+          </div>
+        </div>
+      </div>
+      <button class="btn-calc" onclick="calcHeron()">Calcola</button>
+    </div>
+
+    <!-- Metodo 3: 2 Lati e Angolo -->
+    <div class="panel" id="two-sides-angle">
+      <div class="formula-box">
+        <span class="formula">A = (a × b × sin γ) / 2</span>
+      </div>
+      <div class="inputs">
+        <div class="input-group">
+          <label for="sa-a">Lato a</label>
+          <div class="input-wrapper">
+            <input type="number" id="sa-a" placeholder="es. 6" min="0" step="any" />
+            <span class="unit">cm</span>
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="sa-b">Lato b</label>
+          <div class="input-wrapper">
+            <input type="number" id="sa-b" placeholder="es. 8" min="0" step="any" />
+            <span class="unit">cm</span>
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="sa-angle">Angolo γ (tra a e b)</label>
+          <div class="input-wrapper">
+            <input type="number" id="sa-angle" placeholder="es. 60" min="0" max="180" step="any" />
+            <span class="unit">°</span>
+          </div>
+        </div>
+      </div>
+      <button class="btn-calc" onclick="calcAngle()">Calcola</button>
+    </div>
+
+    <!-- Risultato -->
+    <div class="result-box" id="result-box">
+      <div class="result-icon">△</div>
+      <div class="result-label">Area</div>
+      <div class="result-value" id="result-value">—</div>
+      <div class="result-unit">cm²</div>
+      <div class="result-error" id="result-error"></div>
+    </div>
+
+    <footer>
+      <p>Calcolatore Geometrico &middot; 2026</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
