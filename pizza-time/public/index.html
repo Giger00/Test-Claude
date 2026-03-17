@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pizza Time - RSVP</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #fff5ec;
+      color: #333;
+      min-height: 100vh;
+    }
+
+    /* ---- Header ---- */
+    header {
+      background: linear-gradient(135deg, #ff6b35, #e84c00);
+      color: white;
+      text-align: center;
+      padding: 40px 20px 30px;
+      box-shadow: 0 4px 16px rgba(255,107,53,.35);
+    }
+    header h1 { font-size: 2.8em; letter-spacing: 1px; }
+    header p  { font-size: 1.15em; margin-top: 8px; opacity: .9; }
+
+    /* ---- Layout ---- */
+    main {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 0 20px 60px;
+      display: grid;
+      gap: 28px;
+    }
+
+    /* ---- Cards ---- */
+    .card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 2px 16px rgba(0,0,0,.08);
+      padding: 32px;
+    }
+    .card h2 {
+      font-size: 1.35em;
+      margin-bottom: 22px;
+      color: #e84c00;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ---- Stats bar ---- */
+    .stats {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .stat-box {
+      flex: 1;
+      min-width: 120px;
+      background: #fff5ec;
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      border: 2px solid transparent;
+    }
+    .stat-box.yes  { border-color: #4caf50; }
+    .stat-box.no   { border-color: #f44336; }
+    .stat-box.qrm  { border-color: #ff9800; }
+    .stat-box .num { font-size: 2.5em; font-weight: 700; line-height: 1; }
+    .stat-box.yes .num  { color: #4caf50; }
+    .stat-box.no .num   { color: #f44336; }
+    .stat-box.qrm .num  { color: #ff9800; }
+    .stat-box .lbl { font-size: .85em; color: #888; margin-top: 6px; }
+
+    /* ---- Progress bar ---- */
+    .progress-wrap { margin-top: 20px; }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: .9em;
+      color: #666;
+      margin-bottom: 6px;
+    }
+    .progress-bar-bg {
+      background: #eee;
+      border-radius: 999px;
+      height: 14px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4caf50, #81c784);
+      border-radius: 999px;
+      transition: width .5s ease;
+    }
+
+    /* ---- Quorum reached banner ---- */
+    .banner {
+      display: none;
+      background: linear-gradient(135deg, #4caf50, #2e7d32);
+      color: white;
+      border-radius: 12px;
+      padding: 18px 24px;
+      text-align: center;
+      font-size: 1.1em;
+      font-weight: 600;
+      animation: pop .4s ease;
+    }
+    .banner.show { display: block; }
+    @keyframes pop {
+      0%   { transform: scale(.92); opacity: 0; }
+      100% { transform: scale(1);   opacity: 1; }
+    }
+
+    /* ---- Quorum setter ---- */
+    .quorum-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .quorum-row label { font-weight: 600; font-size: 1em; }
+    .quorum-row input[type=number] {
+      width: 100px;
+      padding: 10px 14px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 1em;
+      transition: border-color .2s;
+    }
+    .quorum-row input[type=number]:focus { outline: none; border-color: #ff6b35; }
+    .btn {
+      padding: 10px 22px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .2s, transform .1s;
+    }
+    .btn:hover  { opacity: .88; }
+    .btn:active { transform: scale(.97); }
+    .btn-orange { background: #ff6b35; color: white; }
+    .btn-green  { background: #4caf50; color: white; }
+    .btn-red    { background: #f44336; color: white; }
+
+    /* ---- RSVP Form ---- */
+    .form-group { margin-bottom: 18px; }
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: .95em;
+    }
+    .form-group input[type=text],
+    .form-group input[type=email] {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 1em;
+      transition: border-color .2s;
+    }
+    .form-group input:focus { outline: none; border-color: #ff6b35; }
+
+    .radio-group {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .radio-option {
+      flex: 1;
+      min-width: 120px;
+      position: relative;
+    }
+    .radio-option input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .radio-option label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1.05em;
+      font-weight: 600;
+      transition: all .2s;
+    }
+    .radio-option input:checked + label.yes-lbl {
+      border-color: #4caf50;
+      background: #f0fff0;
+      color: #2e7d32;
+    }
+    .radio-option input:checked + label.no-lbl {
+      border-color: #f44336;
+      background: #fff0f0;
+      color: #c62828;
+    }
+    .radio-option label:hover { border-color: #ff6b35; }
+
+    .form-actions { display: flex; gap: 12px; margin-top: 6px; }
+
+    .msg {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-top: 14px;
+      font-weight: 600;
+      display: none;
+    }
+    .msg.success { background: #e8f5e9; color: #2e7d32; display: block; }
+    .msg.error   { background: #ffebee; color: #c62828; display: block; }
+
+    /* ---- Participants list ---- */
+    .participants-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      max-height: 340px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .participants-list::-webkit-scrollbar { width: 5px; }
+    .participants-list::-webkit-scrollbar-thumb { background: #ddd; border-radius: 4px; }
+
+    .participant-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: #fafafa;
+      border-radius: 10px;
+      border-left: 4px solid transparent;
+    }
+    .participant-item.yes { border-left-color: #4caf50; }
+    .participant-item.no  { border-left-color: #f44336; }
+    .participant-info { flex: 1; }
+    .participant-name  { font-weight: 600; font-size: .95em; }
+    .participant-email { font-size: .8em; color: #999; }
+    .badge {
+      font-size: .78em;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+    .badge.yes { background: #e8f5e9; color: #2e7d32; }
+    .badge.no  { background: #ffebee; color: #c62828; }
+
+    .empty-state {
+      text-align: center;
+      color: #bbb;
+      padding: 30px;
+      font-size: .95em;
+    }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 540px) {
+      header h1 { font-size: 2em; }
+      .card { padding: 22px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🍕 Pizza Time</h1>
+  <p>Conferma la tua partecipazione all'evento!</p>
+</header>
+
+<main>
+
+  <!-- Stats -->
+  <div class="card">
+    <h2>📊 Stato attuale</h2>
+    <div class="stats">
+      <div class="stat-box yes">
+        <div class="num" id="stat-yes">0</div>
+        <div class="lbl">Partecipano</div>
+      </div>
+      <div class="stat-box no">
+        <div class="num" id="stat-no">0</div>
+        <div class="lbl">Non partecipano</div>
+      </div>
+      <div class="stat-box qrm">
+        <div class="num" id="stat-quorum">5</div>
+        <div class="lbl">Quorum</div>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>Avanzamento verso il quorum</span>
+        <span id="progress-text">0 / 5</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="banner" id="quorum-banner">
+      🎉 Quorum raggiunto! Email inviate a tutti i partecipanti!
+    </div>
+  </div>
+
+  <!-- Quorum setter -->
+  <div class="card">
+    <h2>🎯 Imposta Quorum</h2>
+    <div class="quorum-row">
+      <label for="quorum-input">Numero minimo di partecipanti:</label>
+      <input type="number" id="quorum-input" min="1" value="5" />
+      <button class="btn btn-orange" onclick="setQuorum()">Salva Quorum</button>
+    </div>
+    <div class="msg" id="quorum-msg"></div>
+  </div>
+
+  <!-- RSVP Form -->
+  <div class="card">
+    <h2>✏️ La tua risposta</h2>
+    <div class="form-group">
+      <label for="rsvp-name">Nome e Cognome *</label>
+      <input type="text" id="rsvp-name" placeholder="Es. Mario Rossi" autocomplete="name" />
+    </div>
+    <div class="form-group">
+      <label for="rsvp-email">Indirizzo Email * <small style="color:#999;font-weight:400">(obbligatorio per ricevere comunicazioni)</small></label>
+      <input type="email" id="rsvp-email" placeholder="Es. mario@email.com" autocomplete="email" />
+    </div>
+    <div class="form-group">
+      <label>Parteciperai? *</label>
+      <div class="radio-group">
+        <div class="radio-option">
+          <input type="radio" name="attending" id="yes-radio" value="yes" />
+          <label class="yes-lbl" for="yes-radio">✅ Sì, ci sarò!</label>
+        </div>
+        <div class="radio-option">
+          <input type="radio" name="attending" id="no-radio" value="no" />
+          <label class="no-lbl" for="no-radio">❌ No, non posso</label>
+        </div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-orange" onclick="submitRsvp()">Invia risposta</button>
+      <button class="btn" style="background:#eee;color:#555" onclick="resetForm()">Reset</button>
+    </div>
+    <div class="msg" id="rsvp-msg"></div>
+  </div>
+
+  <!-- Participants list -->
+  <div class="card">
+    <h2>👥 Lista partecipanti</h2>
+    <ul class="participants-list" id="participants-list">
+      <li class="empty-state">Nessuna risposta ancora. Sii il primo! 🍕</li>
+    </ul>
+  </div>
+
+</main>
+
+<script>
+  let currentStatus = { rsvps: [], quorum: 5, yesCount: 0, noCount: 0, quorumReached: false };
+
+  async function fetchStatus() {
+    try {
+      const res = await fetch('/api/status');
+      const data = await res.json();
+      currentStatus = data;
+      renderDashboard(data);
+    } catch (e) {
+      console.error('Errore nel caricamento:', e);
+    }
+  }
+
+  function renderDashboard(data) {
+    document.getElementById('stat-yes').textContent    = data.yesCount;
+    document.getElementById('stat-no').textContent     = data.noCount;
+    document.getElementById('stat-quorum').textContent = data.quorum;
+    document.getElementById('quorum-input').value      = data.quorum;
+
+    const pct = data.quorum > 0 ? Math.min(100, (data.yesCount / data.quorum) * 100) : 0;
+    document.getElementById('progress-bar').style.width = pct + '%';
+    document.getElementById('progress-text').textContent = `${data.yesCount} / ${data.quorum}`;
+
+    const banner = document.getElementById('quorum-banner');
+    if (data.quorumReached) banner.classList.add('show');
+    else                    banner.classList.remove('show');
+
+    renderParticipants(data.rsvps);
+  }
+
+  function renderParticipants(rsvps) {
+    const list = document.getElementById('participants-list');
+    if (!rsvps.length) {
+      list.innerHTML = '<li class="empty-state">Nessuna risposta ancora. Sii il primo! 🍕</li>';
+      return;
+    }
+    list.innerHTML = rsvps.map(r => {
+      const cls   = r.attending ? 'yes' : 'no';
+      const label = r.attending ? 'Partecipa' : 'Non partecipa';
+      const icon  = r.attending ? '✅' : '❌';
+      return `
+        <li class="participant-item ${cls}">
+          <div class="participant-info">
+            <div class="participant-name">${escHtml(r.name)}</div>
+            <div class="participant-email">${escHtml(r.email)}</div>
+          </div>
+          <span class="badge ${cls}">${icon} ${label}</span>
+        </li>`;
+    }).join('');
+  }
+
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  async function setQuorum() {
+    const val = parseInt(document.getElementById('quorum-input').value);
+    const msgEl = document.getElementById('quorum-msg');
+    msgEl.className = 'msg';
+
+    if (isNaN(val) || val < 1) {
+      msgEl.textContent = 'Inserisci un numero intero positivo.';
+      msgEl.className = 'msg error';
+      return;
+    }
+
+    try {
+      const res  = await fetch('/api/quorum', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ quorum: val }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        msgEl.textContent = `Quorum impostato a ${data.quorum}.`;
+        msgEl.className = 'msg success';
+        await fetchStatus();
+      } else {
+        msgEl.textContent = data.error || 'Errore sconosciuto.';
+        msgEl.className = 'msg error';
+      }
+    } catch (e) {
+      msgEl.textContent = 'Errore di rete.';
+      msgEl.className = 'msg error';
+    }
+    setTimeout(() => { msgEl.className = 'msg'; }, 4000);
+  }
+
+  async function submitRsvp() {
+    const name     = document.getElementById('rsvp-name').value.trim();
+    const email    = document.getElementById('rsvp-email').value.trim();
+    const radioYes = document.getElementById('yes-radio');
+    const radioNo  = document.getElementById('no-radio');
+    const msgEl    = document.getElementById('rsvp-msg');
+
+    msgEl.className = 'msg';
+
+    if (!name) {
+      showMsg(msgEl, 'Il nome è obbligatorio.', 'error'); return;
+    }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showMsg(msgEl, "Inserisci un indirizzo email valido.", 'error'); return;
+    }
+    if (!radioYes.checked && !radioNo.checked) {
+      showMsg(msgEl, "Indica se parteciperai o meno.", 'error'); return;
+    }
+
+    const attending = radioYes.checked;
+
+    try {
+      const res  = await fetch('/api/rsvp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, attending }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        showMsg(msgEl, data.message, 'success');
+        await fetchStatus();
+        // Pre-fill email for future updates
+      } else {
+        showMsg(msgEl, data.error || 'Errore sconosciuto.', 'error');
+      }
+    } catch (e) {
+      showMsg(msgEl, 'Errore di rete.', 'error');
+    }
+  }
+
+  function showMsg(el, text, type) {
+    el.textContent = text;
+    el.className = `msg ${type}`;
+    setTimeout(() => { el.className = 'msg'; }, 5000);
+  }
+
+  function resetForm() {
+    document.getElementById('rsvp-name').value  = '';
+    document.getElementById('rsvp-email').value = '';
+    document.getElementById('yes-radio').checked = false;
+    document.getElementById('no-radio').checked  = false;
+    document.getElementById('rsvp-msg').className = 'msg';
+  }
+
+  // Auto-fill form if email is pre-known (after rsvp)
+  document.getElementById('rsvp-email').addEventListener('blur', async function() {
+    const email = this.value.trim();
+    if (!email) return;
+    try {
+      const res  = await fetch(`/api/rsvp/check?email=${encodeURIComponent(email)}`);
+      const data = await res.json();
+      if (data.found) {
+        document.getElementById('rsvp-name').value = data.name;
+        document.getElementById('yes-radio').checked = data.attending;
+        document.getElementById('no-radio').checked  = !data.attending;
+      }
+    } catch (_) {}
+  });
+
+  // Initial load + periodic refresh
+  fetchStatus();
+  setInterval(fetchStatus, 15000);
+</script>
+</body>
+</html>
