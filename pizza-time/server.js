@@ -2,9 +2,11 @@ const express = require('express');
 const Database = require('better-sqlite3');
 const nodemailer = require('nodemailer');
 const path = require('path');
+const rateLimit = require('express-rate-limit');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin1234';
 
 // --- Database setup ---
 const db = new Database(path.join(__dirname, 'rsvp.db'));
@@ -98,15 +100,51 @@ function checkAndNotifyQuorum() {
   }
 }
 
+// --- Rate limiters ---
+const generalLimiter = rateLimit({
+  windowMs: 60 * 1000,       // 1 minute
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Troppe richieste. Riprova tra un minuto.' },
+});
+
+const rsvpLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 5,                    // max 5 RSVP submissions per minute per IP
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Troppe richieste di RSVP. Riprova tra un minuto.' },
+});
+
+const quorumLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Troppe richieste. Riprova tra un minuto.' },
+});
+
+// --- Admin auth middleware ---
+function requireAdmin(req, res, next) {
+  const key = req.headers['x-admin-key'];
+  if (!key || key !== ADMIN_PASSWORD) {
+    return res.status(401).json({ error: 'Password admin non valida.' });
+  }
+  next();
+}
+
 // --- Middleware ---
-app.use(express.json());
+app.use(express.json({ limit: '10kb' }));   // limit body size
 app.use(express.static(path.join(__dirname, 'public')));
+app.use('/api/', generalLimiter);
 
 // --- API Routes ---
 
-// GET /api/status - current RSVPs and settings
+// GET /api/status - current RSVPs and settings (emails hidden from public)
 app.get('/api/status', (req, res) => {
-  const rsvps = db.prepare("SELECT id, name, email, attending, created_at FROM rsvps ORDER BY created_at DESC").all();
+  // Email is intentionally excluded to protect participant privacy
+  const rsvps = db.prepare("SELECT id, name, attending, created_at FROM rsvps ORDER BY created_at DESC").all();
   const quorumRow = db.prepare("SELECT value FROM settings WHERE key = 'quorum'").get();
   const notifiedRow = db.prepare("SELECT value FROM settings WHERE key = 'quorum_reached_notified'").get();
   const { count: yesCount } = db.prepare("SELECT COUNT(*) as count FROM rsvps WHERE attending = 1").get();
@@ -121,15 +159,21 @@ app.get('/api/status', (req, res) => {
   });
 });
 
-// POST /api/rsvp - submit RSVP
-app.post('/api/rsvp', (req, res) => {
+// POST /api/rsvp - submit RSVP (rate-limited per IP)
+app.post('/api/rsvp', rsvpLimiter, (req, res) => {
   const { name, email, attending } = req.body;
 
   if (!name || !name.trim()) {
     return res.status(400).json({ error: 'Il nome è obbligatorio.' });
   }
+  if (name.trim().length > 100) {
+    return res.status(400).json({ error: 'Il nome è troppo lungo (max 100 caratteri).' });
+  }
   if (!email || !email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return res.status(400).json({ error: "L'indirizzo email è obbligatorio e deve essere valido." });
+  }
+  if (email.trim().length > 254) {
+    return res.status(400).json({ error: "L'indirizzo email è troppo lungo." });
   }
   if (typeof attending !== 'boolean') {
     return res.status(400).json({ error: 'La risposta (partecipa/non partecipa) è obbligatoria.' });
@@ -164,8 +208,8 @@ app.post('/api/rsvp', (req, res) => {
   }
 });
 
-// PUT /api/quorum - set quorum
-app.put('/api/quorum', (req, res) => {
+// PUT /api/quorum - set quorum (admin only, rate-limited)
+app.put('/api/quorum', quorumLimiter, requireAdmin, (req, res) => {
   const { quorum } = req.body;
   const q = parseInt(quorum);
 
@@ -193,5 +237,6 @@ app.get('/api/rsvp/check', (req, res) => {
 // --- Start server ---
 app.listen(PORT, () => {
   console.log(`🍕 Pizza Time RSVP server running at http://localhost:${PORT}`);
-  console.log(`   Configure SMTP via environment variables: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM`);
+  console.log(`   SMTP config: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM`);
+  console.log(`   Admin password: set ADMIN_PASSWORD env var (current: ${ADMIN_PASSWORD === 'admin1234' ? '⚠️  default "admin1234" — change it!' : '✅ custom'})`);
 });
