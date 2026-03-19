@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prezzi Carburanti Italia</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <span class="logo">⛽</span>
+      <div>
+        <h1>Prezzi Carburanti Italia</h1>
+        <p class="subtitle">Dati ufficiali MIMIT · aggiornati ogni 24 ore</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ── Prezzi correnti ── -->
+    <section class="card" id="prices-section">
+      <h2>Prezzi medi nazionali</h2>
+      <div id="last-update" class="update-info">Caricamento…</div>
+      <div id="source-info" class="source-info"></div>
+
+      <div class="price-grid" id="price-grid">
+        <div class="price-skeleton"></div>
+        <div class="price-skeleton"></div>
+        <div class="price-skeleton"></div>
+        <div class="price-skeleton"></div>
+        <div class="price-skeleton"></div>
+        <div class="price-skeleton"></div>
+      </div>
+    </section>
+
+    <!-- ── Calcolatore ── -->
+    <section class="card" id="calc-section">
+      <h2>Calcola il costo del viaggio</h2>
+      <form id="calc-form">
+        <div class="form-grid">
+
+          <label>
+            Tipo carburante
+            <select id="fuel-type" name="fuel_type">
+              <option value="benzina_self">Benzina – Self</option>
+              <option value="benzina_servito">Benzina – Servito</option>
+              <option value="gasolio_self">Gasolio – Self</option>
+              <option value="gasolio_servito">Gasolio – Servito</option>
+              <option value="gpl_self">GPL – Self</option>
+              <option value="metano_self">Metano – Self</option>
+            </select>
+          </label>
+
+          <label>
+            Distanza (km)
+            <input type="number" id="distance" name="distance"
+                   value="100" min="1" max="10000" step="1" />
+          </label>
+
+          <label>
+            Consumo (L/100 km)
+            <input type="number" id="consumption" name="consumption"
+                   value="7" min="1" max="30" step="0.1" />
+          </label>
+
+        </div>
+        <button type="submit" class="btn-calc">Calcola</button>
+      </form>
+
+      <div id="result" class="result hidden">
+        <div class="result-row">
+          <span>Prezzo carburante</span>
+          <strong id="r-price"></strong>
+        </div>
+        <div class="result-row">
+          <span>Carburante necessario</span>
+          <strong id="r-liters"></strong>
+        </div>
+        <div class="result-row total">
+          <span>Costo totale</span>
+          <strong id="r-total"></strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Prossimo aggiornamento ── -->
+    <section class="card small-card">
+      <p id="next-update-info">⏱ Prossimo aggiornamento: …</p>
+    </section>
+  </main>
+
+  <footer>
+    Fonte: <a href="https://dgsaie.mise.gov.it" target="_blank" rel="noopener">
+      MIMIT – Osservatorio Prezzi Carburanti
+    </a>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

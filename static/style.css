@@ -1,0 +1,172 @@
+/* ── Reset & base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --green:   #27ae60;
+  --green-d: #1e8449;
+  --blue:    #2980b9;
+  --red:     #e74c3c;
+  --bg:      #f4f6f8;
+  --card:    #ffffff;
+  --text:    #2c3e50;
+  --muted:   #7f8c8d;
+  --border:  #dce1e7;
+  --shadow:  0 2px 12px rgba(0,0,0,.08);
+  --radius:  14px;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Header ── */
+header {
+  background: linear-gradient(135deg, var(--green) 0%, #1abc9c 100%);
+  color: #fff;
+  padding: 1.5rem 2rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+.header-inner { display: flex; align-items: center; gap: 1rem; max-width: 860px; margin: auto; }
+.logo { font-size: 2.4rem; }
+h1   { font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
+.subtitle { font-size: .85rem; opacity: .85; margin-top: .2rem; }
+
+/* ── Main layout ── */
+main {
+  max-width: 860px;
+  width: 100%;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ── Card ── */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 1.6rem 2rem;
+  box-shadow: var(--shadow);
+}
+.card h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; color: var(--text); }
+.small-card { padding: 1rem 1.6rem; }
+
+/* ── Price grid ── */
+.price-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.price-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+}
+.price-card .fuel-name { font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.price-card .fuel-price { font-size: 1.7rem; font-weight: 800; color: var(--green-d); }
+.price-card .fuel-unit  { font-size: .8rem; color: var(--muted); }
+
+/* Skeleton */
+.price-skeleton {
+  background: linear-gradient(90deg, #e8ecef 25%, #f4f6f8 50%, #e8ecef 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  border-radius: 10px;
+  height: 90px;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* ── Update info ── */
+.update-info { font-size: .82rem; color: var(--muted); }
+.source-info { font-size: .78rem; color: var(--blue); margin-top: .15rem; }
+
+/* ── Form ── */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+label { display: flex; flex-direction: column; gap: .4rem; font-size: .88rem; font-weight: 600; color: var(--text); }
+input, select {
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: .55rem .8rem;
+  font-size: 1rem;
+  color: var(--text);
+  background: #fff;
+  transition: border-color .2s;
+}
+input:focus, select:focus { outline: none; border-color: var(--green); }
+
+.btn-calc {
+  background: var(--green);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: .7rem 2rem;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .2s, transform .1s;
+}
+.btn-calc:hover  { background: var(--green-d); }
+.btn-calc:active { transform: scale(.97); }
+
+/* ── Result ── */
+.result {
+  margin-top: 1.2rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+}
+.result.hidden { display: none; }
+
+.result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: .95rem;
+}
+.result-row.total {
+  margin-top: .4rem;
+  padding-top: .6rem;
+  border-top: 2px solid var(--border);
+  font-size: 1.15rem;
+}
+.result-row.total strong { color: var(--green-d); font-size: 1.5rem; }
+
+/* ── Next update ── */
+#next-update-info { font-size: .85rem; color: var(--muted); }
+
+/* ── Footer ── */
+footer {
+  text-align: center;
+  padding: 1.2rem;
+  font-size: .8rem;
+  color: var(--muted);
+}
+footer a { color: var(--blue); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+
+/* ── Responsive ── */
+@media (max-width: 500px) {
+  header { padding: 1rem; }
+  h1 { font-size: 1.3rem; }
+  .card { padding: 1.2rem; }
+}
