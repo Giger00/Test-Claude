@@ -3,9 +3,7 @@ Calcolatore Prezzi Benzina Italia
 Dati aggiornati ogni 24 ore da fonti ufficiali MIMIT / Osservatorio Prezzi Carburanti
 """
 
-import json
 import logging
-import os
 from datetime import datetime, timedelta
 
 import requests
@@ -114,6 +112,21 @@ scheduler.start()
 
 # ── Route API ─────────────────────────────────────────────────────────────────
 
+@app.after_request
+def set_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"]        = "DENY"
+    response.headers["Referrer-Policy"]        = "strict-origin-when-cross-origin"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "style-src 'self' 'unsafe-inline'; "
+        "script-src 'self'; "
+        "img-src 'self' data:; "
+        "connect-src 'self';"
+    )
+    return response
+
+
 @app.get("/api/prices")
 def api_prices():
     return jsonify(
@@ -126,25 +139,43 @@ def api_prices():
     )
 
 
+VALID_FUEL_TYPES = {
+    "benzina_self", "benzina_servito",
+    "gasolio_self", "gasolio_servito",
+    "gpl_self", "metano_self",
+}
+
+
 @app.get("/api/calculate")
 def api_calculate():
     """
     Query params:
       fuel_type : benzina_self | gasolio_self | benzina_servito | gasolio_servito | gpl_self | metano_self
-      distance  : km da percorrere
-      consumption: litri/100km (o kg/100km per metano/gpl)
+      distance  : km da percorrere (1–10000)
+      consumption: litri/100km (0.1–30)
     """
     from flask import request
 
-    fuel_type   = request.args.get("fuel_type", "benzina_self")
-    distance    = float(request.args.get("distance", 0))
-    consumption = float(request.args.get("consumption", 7))
+    fuel_type = request.args.get("fuel_type", "benzina_self")
+    if fuel_type not in VALID_FUEL_TYPES:
+        return jsonify(error="Tipo carburante non valido"), 400
+
+    try:
+        distance    = float(request.args.get("distance", 100))
+        consumption = float(request.args.get("consumption", 7))
+    except (ValueError, TypeError):
+        return jsonify(error="Parametri numerici non validi"), 400
+
+    import math
+    if math.isnan(distance) or math.isinf(distance) or not (1 <= distance <= 10_000):
+        return jsonify(error="Distanza deve essere tra 1 e 10000 km"), 400
+    if math.isnan(consumption) or math.isinf(consumption) or not (0.1 <= consumption <= 30):
+        return jsonify(error="Consumo deve essere tra 0.1 e 30 L/100km"), 400
 
     prices = _cache["prices"] or FALLBACK_PRICES
     price  = prices.get(fuel_type)
-
     if price is None:
-        return jsonify(error="Tipo carburante non valido"), 400
+        return jsonify(error="Prezzo non disponibile per questo carburante"), 400
 
     liters_needed = (distance * consumption) / 100
     total_cost    = round(liters_needed * price, 2)

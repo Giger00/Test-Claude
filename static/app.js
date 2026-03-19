@@ -39,14 +39,21 @@ function renderPrices({ prices, last_update, next_update, source }) {
 
   Object.entries(prices).forEach(([key, value]) => {
     if (value == null) return;
-    const info = FUEL_LABELS[key] || { name: key, unit: "€/L", icon: "⛽" };
-    const card = document.createElement("div");
+    const info = FUEL_LABELS[key] || { name: "Altro", unit: "€/L", icon: "⛽" };
+    const card  = document.createElement("div");
     card.className = "price-card";
-    card.innerHTML = `
-      <span class="fuel-name">${info.icon} ${info.name}</span>
-      <span class="fuel-price">${Number(value).toFixed(3).replace(".", ",")}</span>
-      <span class="fuel-unit">${info.unit}</span>
-    `;
+
+    const nameEl  = document.createElement("span"); nameEl.className  = "fuel-name";
+    const priceEl = document.createElement("span"); priceEl.className = "fuel-price";
+    const unitEl  = document.createElement("span"); unitEl.className  = "fuel-unit";
+
+    nameEl.textContent  = `${info.icon} ${info.name}`;
+    priceEl.textContent = Number(value).toFixed(3).replace(".", ",");
+    unitEl.textContent  = info.unit;
+
+    card.appendChild(nameEl);
+    card.appendChild(priceEl);
+    card.appendChild(unitEl);
     grid.appendChild(card);
   });
 }
